@@ -1,0 +1,61 @@
+import numpy as np
+
+COLUMNS = [
+    "HFT_D",
+    "HFT_S",
+    "HFT_NET",
+    "nHFT_D",
+    "nHFT_S",
+    "nHFT_NET",
+    "HFT_D_Num",
+    "HFT_S_Num",
+    "HFT_NET_Num",
+    "nHFT_D_Num",
+    "nHFT_S_Num",
+    "nHFT_NET_Num",
+]
+
+
+def compute_metrics(df):
+    df["EPM_dir"] = np.sign(df["Returns"])
+
+    # Initialize columns
+    for col in COLUMNS:
+        df[col] = 0
+
+
+
+    # Positive direction (= BUY is in-direction)
+    mask_pos = df["EPM_dir"] > 0
+
+    df.loc[mask_pos, "HFT_D"] = df["BuyDemandVolHFT"][mask_pos] - df["AskDemandVolHFT"][mask_pos]
+    df.loc[mask_pos, "HFT_S"] = df["AskSupplyVolHFT"][mask_pos] - df["BuySupplyVolHFT"][mask_pos]
+    df.loc[mask_pos, "nHFT_D"] = df["BuyDemandVolnHFT"][mask_pos] - df["AskDemandVolnHFT"][mask_pos]
+    df.loc[mask_pos, "nHFT_S"] = df["AskSupplyVolnHFT"][mask_pos] - df["BuySupplyVolnHFT"][mask_pos]
+
+    df.loc[mask_pos, "HFT_D_Num"] = df["BuyDemandNumHFT"][mask_pos] - df["AskDemandNumHFT"][mask_pos]
+    df.loc[mask_pos, "HFT_S_Num"] = df["AskSupplyNumHFT"][mask_pos] - df["BuySupplyNumHFT"][mask_pos]
+    df.loc[mask_pos, "nHFT_D_Num"] = df["BuyDemandNumnHFT"][mask_pos] - df["AskDemandNumnHFT"][mask_pos]
+    df.loc[mask_pos, "nHFT_S_Num"] = df["AskSupplyNumnHFT"][mask_pos] - df["BuySupplyNumnHFT"][mask_pos]
+
+    # Negative direction (= ASK is in-direction)
+    mask_neg = df["EPM_dir"] < 0
+
+    df.loc[mask_neg, "HFT_D"] = df["AskDemandVolHFT"][mask_neg] - df["BuyDemandVolHFT"][mask_neg]
+    df.loc[mask_neg, "HFT_S"] = df["BuySupplyVolHFT"][mask_neg] - df["AskSupplyVolHFT"][mask_neg]
+    df.loc[mask_neg, "nHFT_D"] = df["AskDemandVolnHFT"][mask_neg] - df["BuyDemandVolnHFT"][mask_neg]
+    df.loc[mask_neg, "nHFT_S"] = df["BuySupplyVolnHFT"][mask_neg] - df["AskSupplyVolnHFT"][mask_neg]
+
+    df.loc[mask_neg, "HFT_D_Num"] = df["AskDemandNumHFT"][mask_neg] - df["BuyDemandNumHFT"][mask_neg]
+    df.loc[mask_neg, "HFT_S_Num"] = df["BuySupplyNumHFT"][mask_neg] - df["AskSupplyNumHFT"][mask_neg]
+    df.loc[mask_neg, "nHFT_D_Num"] = df["AskDemandNumnHFT"][mask_neg] - df["BuyDemandNumnHFT"][mask_neg]
+    df.loc[mask_neg, "nHFT_S_Num"] = df["BuySupplyNumnHFT"][mask_neg] - df["AskSupplyNumnHFT"][mask_neg]
+
+    # For zero or NaN direction, leave zeros (no direction)
+    df["HFT_NET"] = df["HFT_D"] + df["HFT_S"]
+    df["nHFT_NET"] = df["nHFT_D"] + df["nHFT_S"]
+
+    df["HFT_NET_Num"] = df["HFT_D_Num"] + df["HFT_S_Num"]
+    df["nHFT_NET_Num"] = df["nHFT_D_Num"] + df["nHFT_S_Num"]
+
+    return df
