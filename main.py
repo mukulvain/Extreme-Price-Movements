@@ -13,14 +13,14 @@ from reader import (
     order_repository,
 )
 from Ticker import Ticker
-from utils import add_order, delete_order
+from utils import add_order, delete_order, categorise_order
 from writer import write_header, write_line
 
 date = sys.argv[1]
 INTERVAL = int(sys.argv[2])
-orders_file = f"Orders/CASH_Orders_{date}_INFY.DAT.gz"
-trades_file = f"Trades/CASH_Trades_{date}_INFY.DAT.gz"
-output_file = f"LOB/LOB_{date}_INFY.csv"
+orders_file = f"Orders/CASH_Orders_{date}.DAT.gz"
+trades_file = f"Trades/CASH_Trades_{date}.DAT.gz"
+output_file = f"LOB/LOB_{date}.csv"
 
 
 write_header(output_file)
@@ -87,6 +87,7 @@ while True:
                     delete_order(stock, previous_order)
 
             if not order.is_stop_loss and (order.is_market_order or order.is_ioc):
+                categorise_order(stock, order)
                 order = get_order(order_reader)
                 continue
 

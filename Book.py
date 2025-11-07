@@ -1,4 +1,3 @@
-import numpy as np
 from sortedcontainers import SortedDict
 
 from reader import order_repository
@@ -10,6 +9,10 @@ class Book:
         self.queue = SortedDict()
         self.orders = {}
         self.stop_loss_orders = {}
+        self.demand = {"HFT": 0, "nHFT": 0, "HFT_vol": 0, "nHFT_vol": 0}
+        self.demand_cum = {"HFT": 0, "nHFT": 0, "HFT_vol": 0, "nHFT_vol": 0}
+        self.supply = {"HFT": 0, "nHFT": 0, "HFT_vol": 0, "nHFT_vol": 0}
+        self.supply_cum = {"HFT": 0, "nHFT": 0, "HFT_vol": 0, "nHFT_vol": 0}
 
     # Fetches the best price of the queue
     def fetch_price(self):
@@ -24,6 +27,8 @@ class Book:
             if order.order_number in self.stop_loss_orders:
                 del self.stop_loss_orders[order.order_number]
                 order.is_stop_loss = False
+
+                self.categorise(order)
                 if order.is_market_order:
                     del order_repository[order.order_number]
                 else:
@@ -33,6 +38,7 @@ class Book:
                 self.stop_loss_orders[order.order_number] = order
         # Adds order to the queue
         else:
+            self.categorise(order)
             self.orders[order.order_number] = order.limit_price
             if order.limit_price not in self.queue:
                 self.queue[order.limit_price] = [order]
@@ -46,6 +52,8 @@ class Book:
 
         # Removes order from queue
         elif order_number in self.orders:
+            if not volume:
+                self.categorise(order_repository[order_number], False)
             price = self.orders[order_number]
             for i in range(len(self.queue[price])):
                 if self.queue[price][i].order_number == order_number:
@@ -59,53 +67,28 @@ class Book:
             if not len(self.queue[price]):
                 del self.queue[price]
 
-    def fetch_data(self, top):
-        # Assumption: Client & Algo Category prices for non-top orders are not required.
+    def categorise(self, order, is_added=True):
+        multiplier = 2 * is_added - 1
+        volume = order.volume_original * multiplier
+        num = multiplier
 
-        volumes_original = np.full((len(top), 2, 3), 0)
-        volumes_disclosed = np.full((len(top), 2, 3), 0)
-
-        if self.buy:
-            idx = 0
-            prices = np.full((2, 3), 0)
-            keys = list(self.queue.keys())
-            keys.reverse()
-            for key in keys:
-                for order in self.queue[key]:
-                    for i in range(len(top)):
-                        if idx < top[i]:
-                            volumes_original[i][order.algo][
-                                order.client - 1
-                            ] += order.volume_original
-                            volumes_disclosed[i][order.algo][order.client - 1] += min(
-                                order.volume_disclosed, order.volume_original
-                            )
-                    prices[order.algo][order.client - 1] = max(
-                        order.limit_price, prices[order.algo][order.client - 1]
-                    )
-                idx += 1
-                if idx >= top[-1]:
-                    break
+        if order.is_market_order or order.is_ioc:
+            if order.client == 2 and order.algo:
+                self.demand["HFT"] += num
+                self.demand["HFT_vol"] += volume
+            else:
+                self.demand["nHFT"] += num
+                self.demand["nHFT_vol"] += volume
         else:
-            idx = 0
-            prices = np.full((2, 3), np.inf)
-            for key in self.queue.keys():
-                for order in self.queue[key]:
-                    for i in range(len(top)):
-                        if idx < top[i]:
-                            volumes_original[i][order.algo][
-                                order.client - 1
-                            ] += order.volume_original
-                            volumes_disclosed[i][order.algo][order.client - 1] += min(
-                                order.volume_disclosed, order.volume_original
-                            )
-                    prices[order.algo][order.client - 1] = min(
-                        order.limit_price, prices[order.algo][order.client - 1]
-                    )
-                idx += 1
-                if idx >= top[-1]:
-                    break
-        return (
-            np.concatenate((volumes_original.flatten(), volumes_disclosed.flatten())),
-            prices.flatten(),
-        )
+            if order.client == 2 and order.algo:
+                self.supply["HFT"] += num
+                self.supply["HFT_vol"] += volume
+            else:
+                self.supply["nHFT"] += num
+                self.supply["nHFT_vol"] += volume
+
+    def cumulate_liquidity(self):
+        self.demand_cum = {k: self.demand_cum[k] + v for k, v in self.demand.items()}
+        self.demand = {k: 0 for k in self.demand}
+        self.supply_cum = {k: self.supply_cum[k] + v for k, v in self.supply.items()}
+        self.supply = {k: 0 for k in self.supply}

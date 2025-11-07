@@ -37,7 +37,7 @@ class Order:
         self.is_market_order = is_market_order == "Y"
         self.is_stop_loss = is_stop_loss == "Y"
         self.is_ioc = is_ioc == "Y"
-        self.algo = algo % 2
+        self.algo = algo % 2 == 0
         self.client = client
 
     def __repr__(self):
