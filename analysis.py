@@ -1,11 +1,12 @@
-import numpy as np
 import pandas as pd
 
+from compute import compute_aggr, compute_metrics
 from diagnostics import run_diagnostics
 from distribution import epm_distribution
+from epm import epm
+from magnitude import analyze_magnitude
+from reversals import analyze_reversals
 from summarise import summarise
-from compute import compute_metrics
-from typical_epm import typical_epm
 
 # ---------- CONFIG ----------
 INPUT_PATH = "LOB/LOB_080420201.csv"
@@ -21,9 +22,14 @@ df = pd.read_csv(INPUT_PATH, dtype=dtype_map)
 
 # Base
 df, thresholds = run_diagnostics(df)
-df = summarise(df)
+df = compute_aggr(df)
+summarise(df[df["EPM"] == 1], "Summary Panel A")
+summarise(df, "Summary Panel B")
 epm_distribution(df)
 
 # Analysis
 df = compute_metrics(df)
-typical_epm(df)
+IMAGE_PATH = "./Analytics/Typical EPM.png"
+epm(df, "EPM", "EPM", IMAGE_PATH)
+df = analyze_reversals(df)
+df = analyze_magnitude(df)

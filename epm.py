@@ -5,30 +5,31 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from compute import norm
+
 OUTPUT_DIR = "./Analytics"
-IMAGE_PATH = "./Analytics/Typical EPM.png"
+LAGS=[-2, -1, 0, 1, 2]
 
+def create_table(df, metrics, prefix="EPM", epm_col="EPM"):
+    event_indices = df.index[df[epm_col] == 1].tolist()
 
-def create_table(df, metrics, lags=[-2, -1, 0, 1, 2], prefix="EPM"):
-    event_indices = df.index[df["EPM"] == 1].tolist()
-
-    minlag, maxlag = min(lags), max(lags)
+    minlag, maxlag = min(LAGS), max(LAGS)
     valid_events = [
         i for i in event_indices if (i + minlag >= 0) and (i + maxlag < len(df))
     ]
 
     mean_table = pd.DataFrame(
-        index=metrics, columns=[f"t{lag*10:+d}s" for lag in lags], dtype=float
+        index=metrics, columns=[f"t{lag*10:+d}s" for lag in LAGS], dtype=float
     )
     pval_table = pd.DataFrame(
-        index=metrics, columns=[f"t{lag*10:+d}s" for lag in lags], dtype=float
+        index=metrics, columns=[f"t{lag*10:+d}s" for lag in LAGS], dtype=float
     )
     n_table = pd.DataFrame(
-        index=metrics, columns=[f"t{lag*10:+d}s" for lag in lags], dtype=int
+        index=metrics, columns=[f"t{lag*10:+d}s" for lag in LAGS], dtype=int
     )
 
     for m in metrics:
-        for lag in lags:
+        for lag in LAGS:
             vals = []
             for idx in valid_events:
                 val = df.iloc[idx + lag][m]
@@ -84,7 +85,7 @@ def create_table(df, metrics, lags=[-2, -1, 0, 1, 2], prefix="EPM"):
     return results_df
 
 
-def plot_epm(df):
+def plot_epm(df, path):
     data = df[~df.index.str.endswith("(p)")].copy()
 
     def strip_stars(x):
@@ -113,16 +114,18 @@ def plot_epm(df):
     ax.set_title("Liquidity supply and demand around EPMs")
     ax.legend(loc="upper right")
     plt.tight_layout()
-    plt.savefig(IMAGE_PATH, dpi=200)
+    plt.savefig(path, dpi=200)
     plt.close(fig)
-    print(f"Saved figure: {IMAGE_PATH}")
+    print(f"Saved figure: {path}")
 
 
-def typical_epm(df):
-
+def epm(df, prefix="EPM", epm_col="EPM", IMAGE_PATH=None):
+    df_norm = norm(df)
     vol_metrics = ["HFT_NET", "HFT_D", "HFT_S", "nHFT_NET", "nHFT_D", "nHFT_S"]
-    res = create_table(df, metrics=vol_metrics)
-    plot_epm(res)
+    res = create_table(df_norm, metrics=vol_metrics, prefix=prefix, epm_col=epm_col)
+
+    if IMAGE_PATH:
+        plot_epm(res, IMAGE_PATH)
 
     num_metrics = [
         "HFT_NET_Num",
@@ -132,4 +135,4 @@ def typical_epm(df):
         "nHFT_D_Num",
         "nHFT_S_Num",
     ]
-    create_table(df, metrics=num_metrics, prefix="EPM Counts")
+    create_table(df_norm, metrics=num_metrics, prefix=f"{prefix} Counts", epm_col=epm_col)

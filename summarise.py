@@ -61,52 +61,9 @@ def summarize_panel(subset):
     }
 
 
-def summarise(df):
-    df["RelativeSpread"] = df["Spread"] / df["Midpoint"]
-
-    # Orders (counts)
-    df["TotalOrders"] = (
-        df["BuyDemandNumHFT"]
-        + df["BuyDemandNumnHFT"]
-        + df["BuySupplyNumHFT"]
-        + df["BuySupplyNumnHFT"]
-        + df["AskDemandNumHFT"]
-        + df["AskDemandNumnHFT"]
-        + df["AskSupplyNumHFT"]
-        + df["AskSupplyNumnHFT"]
-    )
-
-    df["TotalHFTOrders"] = (
-        df["BuyDemandNumHFT"]
-        + df["BuySupplyNumHFT"]
-        + df["AskDemandNumHFT"]
-        + df["AskSupplyNumHFT"]
-    )
-
-    # Volumes (shares)
-    df["ShareVolume"] = (
-        df["BuyDemandVolHFT"]
-        + df["BuyDemandVolnHFT"]
-        + df["BuySupplyVolHFT"]
-        + df["BuySupplyVolnHFT"]
-        + df["AskDemandVolHFT"]
-        + df["AskDemandVolnHFT"]
-        + df["AskSupplyVolHFT"]
-        + df["AskSupplyVolnHFT"]
-    )
-    df["DollarVolume"] = df["ShareVolume"] * df["Midpoint"]
-
+def summarise(df, name):
     panelA = df[df["EPM"] == 1]
-    panelB = df.copy()
-
     summaryA = summarize_panel(panelA)
-    summaryB = summarize_panel(panelB)
-
     index_labels = ["Min", "Median", "Mean", "Max", "Std"]
     tableA = pd.DataFrame(summaryA, index=index_labels)
-    tableB = pd.DataFrame(summaryB, index=index_labels)
-
-    tableA.round(4).to_csv(os.path.join(OUTPUT_DIR, "Summary Stats Panel A.csv"))
-    tableB.round(4).to_csv(os.path.join(OUTPUT_DIR, "Summary Stats Panel B.csv"))
-
-    return df
+    tableA.round(4).to_csv(os.path.join(OUTPUT_DIR, f"{name}.csv"))
