@@ -6,7 +6,7 @@ from Order import Order
 from Trade import Trade
 
 order_repository = {}
-symbols_file = "NSE500_2019.csv"
+symbols_file = "NSE50_2019.csv"
 
 
 class AlphaNumeric:

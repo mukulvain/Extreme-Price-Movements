@@ -13,7 +13,7 @@ from reader import (
     order_repository,
 )
 from Ticker import Ticker
-from utils import add_order, delete_order, categorise_order
+from utils import add_order, delete_order, categorise
 from writer import write_header, write_line
 
 date = sys.argv[1]
@@ -87,7 +87,7 @@ while True:
                     delete_order(stock, previous_order)
 
             if not order.is_stop_loss and (order.is_market_order or order.is_ioc):
-                categorise_order(stock, order)
+                order_repository[order_number] = order
                 order = get_order(order_reader)
                 continue
 
@@ -105,6 +105,10 @@ while True:
     volume = trade.trade_quantity
     buyer = trade.buy_order_number
     seller = trade.sell_order_number
+    buy_order = order_repository[buyer]
+    sell_order = order_repository[seller]
+    categorise(ticker, buy_order, sell_order, volume)
+
     ticker.buy_book.delete(buyer, False, volume)
     ticker.sell_book.delete(seller, False, volume)
 

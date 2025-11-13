@@ -27,8 +27,6 @@ class Book:
             if order.order_number in self.stop_loss_orders:
                 del self.stop_loss_orders[order.order_number]
                 order.is_stop_loss = False
-
-                self.categorise(order)
                 if order.is_market_order:
                     del order_repository[order.order_number]
                 else:
@@ -38,7 +36,6 @@ class Book:
                 self.stop_loss_orders[order.order_number] = order
         # Adds order to the queue
         else:
-            self.categorise(order)
             self.orders[order.order_number] = order.limit_price
             if order.limit_price not in self.queue:
                 self.queue[order.limit_price] = [order]
@@ -52,8 +49,6 @@ class Book:
 
         # Removes order from queue
         elif order_number in self.orders:
-            if not volume:
-                self.categorise(order_repository[order_number], False)
             price = self.orders[order_number]
             for i in range(len(self.queue[price])):
                 if self.queue[price][i].order_number == order_number:
@@ -67,25 +62,21 @@ class Book:
             if not len(self.queue[price]):
                 del self.queue[price]
 
-    def categorise(self, order, is_added=True):
-        multiplier = 2 * is_added - 1
-        volume = order.volume_original * multiplier
-        num = multiplier
-
-        if order.is_market_order or order.is_ioc:
-            if order.client == 2 and order.algo:
-                self.demand["HFT"] += num
-                self.demand["HFT_vol"] += volume
-            else:
-                self.demand["nHFT"] += num
-                self.demand["nHFT_vol"] += volume
-        else:
-            if order.client == 2 and order.algo:
-                self.supply["HFT"] += num
+    def categorise(self, volume, supply, is_HFT):
+        if supply:
+            if is_HFT:
+                self.supply["HFT"] += 1
                 self.supply["HFT_vol"] += volume
             else:
-                self.supply["nHFT"] += num
+                self.supply["nHFT"] += 1
                 self.supply["nHFT_vol"] += volume
+        else:
+            if is_HFT:
+                self.demand["HFT"] += 1
+                self.demand["HFT_vol"] += volume
+            else:
+                self.demand["nHFT"] += 1
+                self.demand["nHFT_vol"] += volume
 
     def cumulate_liquidity(self):
         self.demand_cum = {k: self.demand_cum[k] + v for k, v in self.demand.items()}
