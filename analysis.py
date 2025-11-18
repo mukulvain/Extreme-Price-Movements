@@ -5,9 +5,10 @@ from compute import compute_aggr, compute_metrics
 from diagnostics import run_diagnostics
 from distribution import epm_distribution
 from epm import epm
+from epm_sequence import analyze_epm_sequences
 from magnitude import analyze_magnitude
-from reversals import analyze_reversals
 from qvar import analyze_qvar
+from reversals import analyze_reversals
 from summarise import summarise
 
 # ---------- CONFIG ----------
@@ -37,4 +38,5 @@ df = analyze_reversals(df)
 df = analyze_magnitude(df)
 df = analyze_co_epms(df)
 df = analyze_qvar(df)
+df = analyze_epm_sequences(df)
 df.to_csv("analysis_output.csv")
