@@ -1,5 +1,6 @@
 import pandas as pd
 
+from benchmark import analyze_benchmark
 from co_epm import analyze_co_epms
 from compute import compute_aggr, compute_metrics
 from diagnostics import run_diagnostics
@@ -39,4 +40,5 @@ df = analyze_magnitude(df)
 df = analyze_co_epms(df)
 df = analyze_qvar(df)
 df = analyze_epm_sequences(df)
+df = analyze_benchmark(df)
 df.to_csv("analysis_output.csv")
