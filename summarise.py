@@ -62,8 +62,7 @@ def summarize_panel(subset):
 
 
 def summarise(df, name):
-    panel = df[df["EPM"] == 1]
-    summary = summarize_panel(panel)
+    summary = summarize_panel(df)
     index_labels = ["Min", "Median", "Mean", "Max", "Std"]
     table = pd.DataFrame(summary, index=index_labels)
     table.round(4).to_csv(os.path.join(OUTPUT_DIR, f"{name}.csv"))

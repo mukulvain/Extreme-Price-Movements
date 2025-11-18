@@ -1,6 +1,6 @@
-,AbsReturn_%,TotalOrders,TotalHFTOrders,DollarVolume,ShareVolume,QuotedSpread,RelSpread_%,N
-Min,,,,,,,,0.0
-Median,,,,,,,,0.0
-Mean,,,,,,,,0.0
-Max,,,,,,,,0.0
-Std,,,,,,,,
+,AbsReturn_%,TotalTrades,TotalHFTTrades,DollarVolume,ShareVolume,QuotedSpread,RelSpread_%,N
+Min,0.4619,46.0,27.0,74994444.0,322.0,-3500.0,-9.5238,275.0
+Median,0.5625,356.0,213.0,1216772274.0,46922.0,20.0,0.0722,275.0
+Mean,0.6808,674.2764,332.3018,2458551160.9273,85681.1527,64.7091,0.0284,275.0
+Max,4.9774,14455.0,2347.0,60966928200.0,2622999.0,2030.0,0.4032,275.0
+Std,0.475,1057.6927,337.5781,4688852831.4295,196383.9258,326.3178,0.6428,

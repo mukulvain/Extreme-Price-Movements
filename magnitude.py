@@ -40,15 +40,15 @@ def analyze_magnitude(df):
     epm(df, prefix="EPM_Quartile_1", epm_col="EPM_Q1")
 
     print("--- Analyzing EPM Magnitude Q2 ---")
-    summarise(df[df["EPM_Q1"]==2], "Summary Q2")
+    summarise(df[df["EPM_Q2"]==1], "Summary Q2")
     epm(df, prefix="EPM_Quartile_2", epm_col="EPM_Q2")
 
     print("--- Analyzing EPM Magnitude Q3 ---")
-    summarise(df[df["EPM_Q1"]==3], "Summary Q3")
+    summarise(df[df["EPM_Q3"]==1], "Summary Q3")
     epm(df, prefix="EPM_Quartile_3", epm_col="EPM_Q3")
 
     print("--- Analyzing EPM Magnitude Q4 (Largest) ---")
-    summarise(df[df["EPM_Q1"]==4], "Summary Q4")
+    summarise(df[df["EPM_Q4"]==1], "Summary Q4")
     epm(df, prefix="EPM_Quartile_4", epm_col="EPM_Q4")
 
     return df

@@ -15,17 +15,16 @@ def analyze_reversals(df):
     subsequent_move = df["Future_Midpoint"] - df["Midpoint"]
     reversal_fraction = -subsequent_move / epm_impact
     is_classifiable_epm = (
-        (df["EPM"] == 1) & (epm_impact != 0) & (df["Future_Midpoint"].notna())
+        (df["EPM"] == 1)
+        & (epm_impact != 0)
+        & (df["Future_Midpoint"].notna())
+        & (df["Prv_Midpoint"].notna())
     )
 
     # Transitory: Reverts by more than 2/3
     transitory_mask = is_classifiable_epm & (reversal_fraction > 2 / 3)
     # Permanent: Reverts by 1/3 or less (this includes continuations)
     permanent_mask = is_classifiable_epm & (reversal_fraction <= 1 / 3)
-    # Excluded: 1/3 < reversal <= 2/3
-    excluded_mask = (
-        is_classifiable_epm & (reversal_fraction > 1 / 3) & (reversal_fraction <= 2 / 3)
-    )
 
     df["EPM_Transitory"] = 0
     df["EPM_Permanent"] = 0

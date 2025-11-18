@@ -1,15 +1,17 @@
 import pandas as pd
 
+from co_epm import analyze_co_epms
 from compute import compute_aggr, compute_metrics
 from diagnostics import run_diagnostics
 from distribution import epm_distribution
 from epm import epm
 from magnitude import analyze_magnitude
 from reversals import analyze_reversals
+from qvar import analyze_qvar
 from summarise import summarise
 
 # ---------- CONFIG ----------
-INPUT_PATH = "LOB/LOB_080420201.csv"
+INPUT_PATH = "LOB/LOB_08042020.csv"
 NUM_COLUMNS = 23
 
 
@@ -33,3 +35,6 @@ IMAGE_PATH = "./Analytics/Typical EPM.png"
 epm(df, "EPM", "EPM", IMAGE_PATH)
 df = analyze_reversals(df)
 df = analyze_magnitude(df)
+df = analyze_co_epms(df)
+df = analyze_qvar(df)
+df.to_csv("analysis_output.csv")
