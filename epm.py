@@ -5,10 +5,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from compute import norm
-
 OUTPUT_DIR = "./Analytics"
-LAGS=[-2, -1, 0, 1, 2]
+LAGS = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+
 
 def create_table(df, metrics, prefix="EPM", epm_col="EPM"):
     event_indices = df.index[df[epm_col] == 1].tolist()
@@ -17,15 +16,15 @@ def create_table(df, metrics, prefix="EPM", epm_col="EPM"):
     valid_events = [
         i for i in event_indices if (i + minlag >= 0) and (i + maxlag < len(df))
     ]
-
+    cols = [f"t{lag*10:+d}s" for lag in LAGS]
     mean_table = pd.DataFrame(
-        index=metrics, columns=[f"t{lag*10:+d}s" for lag in LAGS], dtype=float
+        index=metrics, columns=cols, dtype=float
     )
     pval_table = pd.DataFrame(
-        index=metrics, columns=[f"t{lag*10:+d}s" for lag in LAGS], dtype=float
+        index=metrics, columns=cols, dtype=float
     )
     n_table = pd.DataFrame(
-        index=metrics, columns=[f"t{lag*10:+d}s" for lag in LAGS], dtype=int
+        index=metrics, columns=cols, dtype=int
     )
 
     for m in metrics:
@@ -99,10 +98,10 @@ def plot_epm(df, path):
     for c in data.columns:
         data[c] = data[c].apply(strip_stars)
 
-    xlabels = ["t-20s", "t-10s", "t+0s", "t+10s", "t+20s"]
+    xlabels = data.columns.tolist()
     x = np.arange(len(xlabels))
 
-    fig, ax = plt.subplots(figsize=(8, 5))
+    fig, ax = plt.subplots(figsize=(10, 6))
     for m in ["HFT_D", "HFT_S", "HFT_NET", "nHFT_D", "nHFT_S", "nHFT_NET"]:
         ax.plot(x, data.loc[m, xlabels], marker="o", label=m)
 
@@ -120,9 +119,8 @@ def plot_epm(df, path):
 
 
 def epm(df, prefix="EPM", epm_col="EPM", IMAGE_PATH=None):
-    df_norm = norm(df)
     vol_metrics = ["HFT_NET", "HFT_D", "HFT_S", "nHFT_NET", "nHFT_D", "nHFT_S"]
-    res = create_table(df_norm, metrics=vol_metrics, prefix=prefix, epm_col=epm_col)
+    res = create_table(df, metrics=vol_metrics, prefix=prefix, epm_col=epm_col)
 
     if IMAGE_PATH:
         plot_epm(res, IMAGE_PATH)
@@ -135,4 +133,4 @@ def epm(df, prefix="EPM", epm_col="EPM", IMAGE_PATH=None):
         "nHFT_D_Num",
         "nHFT_S_Num",
     ]
-    create_table(df_norm, metrics=num_metrics, prefix=f"{prefix} Counts", epm_col=epm_col)
+    create_table(df, metrics=num_metrics, prefix=f"{prefix} Counts", epm_col=epm_col)

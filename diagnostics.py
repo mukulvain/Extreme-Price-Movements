@@ -64,15 +64,14 @@ def run_diagnostics(df):
         (df["timestamp"].dt.time >= start_t) & (df["timestamp"].dt.time <= end_t)
     ].copy()
 
+    # Return at 99th percentile per symbol
     threshold = (
         df.groupby("symbol")["AbsReturns"]
         .quantile(PCT_EXPECTED / 100.0)
         .rename("threshold")
         .reset_index()
     )
-    thresholds = threshold.set_index("symbol")[
-        "threshold"
-    ].to_dict()
+    thresholds = threshold.set_index("symbol")["threshold"].to_dict()
 
     df = df.merge(threshold, on="symbol", how="left")
     df["EPM"] = (df["AbsReturns"] >= df["threshold"]).astype(int)

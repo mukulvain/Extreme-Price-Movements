@@ -15,19 +15,19 @@ def summarize_panel(subset):
             subset["AbsReturns"].max() * 100,
             subset["AbsReturns"].std() * 100,
         ],
-        "TotalOrders": [
-            subset["TotalOrders"].min(),
-            subset["TotalOrders"].median(),
-            subset["TotalOrders"].mean(),
-            subset["TotalOrders"].max(),
-            subset["TotalOrders"].std(),
+        "TotalTrades": [
+            subset["TotalTrades"].min(),
+            subset["TotalTrades"].median(),
+            subset["TotalTrades"].mean(),
+            subset["TotalTrades"].max(),
+            subset["TotalTrades"].std(),
         ],
-        "TotalHFTOrders": [
-            subset["TotalHFTOrders"].min(),
-            subset["TotalHFTOrders"].median(),
-            subset["TotalHFTOrders"].mean(),
-            subset["TotalHFTOrders"].max(),
-            subset["TotalHFTOrders"].std(),
+        "TotalHFTTrades": [
+            subset["TotalHFTTrades"].min(),
+            subset["TotalHFTTrades"].median(),
+            subset["TotalHFTTrades"].mean(),
+            subset["TotalHFTTrades"].max(),
+            subset["TotalHFTTrades"].std(),
         ],
         "DollarVolume": [
             subset["DollarVolume"].min(),
@@ -62,8 +62,8 @@ def summarize_panel(subset):
 
 
 def summarise(df, name):
-    panelA = df[df["EPM"] == 1]
-    summaryA = summarize_panel(panelA)
+    panel = df[df["EPM"] == 1]
+    summary = summarize_panel(panel)
     index_labels = ["Min", "Median", "Mean", "Max", "Std"]
-    tableA = pd.DataFrame(summaryA, index=index_labels)
-    tableA.round(4).to_csv(os.path.join(OUTPUT_DIR, f"{name}.csv"))
+    table = pd.DataFrame(summary, index=index_labels)
+    table.round(4).to_csv(os.path.join(OUTPUT_DIR, f"{name}.csv"))

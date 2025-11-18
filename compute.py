@@ -19,8 +19,8 @@ COLUMNS = [
 def compute_aggr(df):
     df["RelativeSpread"] = df["Spread"] / df["Midpoint"]
 
-    # Orders (counts)
-    df["TotalOrders"] = (
+    # Trades (counts)
+    df["TotalTrades"] = (
         df["BuyDemandNumHFT"]
         + df["BuyDemandNumnHFT"]
         + df["BuySupplyNumHFT"]
@@ -29,9 +29,9 @@ def compute_aggr(df):
         + df["AskDemandNumnHFT"]
         + df["AskSupplyNumHFT"]
         + df["AskSupplyNumnHFT"]
-    )
+    ) / 2
 
-    df["TotalHFTOrders"] = (
+    df["TotalHFTTrades"] = (
         df["BuyDemandNumHFT"]
         + df["BuySupplyNumHFT"]
         + df["AskDemandNumHFT"]
@@ -48,7 +48,7 @@ def compute_aggr(df):
         + df["AskDemandVolnHFT"]
         + df["AskSupplyVolHFT"]
         + df["AskSupplyVolnHFT"]
-    )
+    ) / 2
     df["DollarVolume"] = df["ShareVolume"] * df["Midpoint"]
     return df
 
@@ -61,7 +61,7 @@ def compute_metrics(df):
         df[col] = 0
 
     # Positive direction (= BUY is in-direction)
-    mask_pos = df["EPM_dir"] > 0
+    mask_pos = df["EPM_dir"] >= 0
 
     df.loc[mask_pos, "HFT_D"] = (
         df["BuyDemandVolHFT"][mask_pos] - df["AskDemandVolHFT"][mask_pos]
@@ -119,39 +119,10 @@ def compute_metrics(df):
     )
 
     # For zero or NaN direction, leave zeros (no direction)
-    df["HFT_NET"] = df["HFT_D"] - df["HFT_S"]
-    df["nHFT_NET"] = df["nHFT_D"] - df["nHFT_S"]
+    df["HFT_NET"] = df["HFT_D"] + df["HFT_S"]
+    df["nHFT_NET"] = df["nHFT_D"] + df["nHFT_S"]
 
-    df["HFT_NET_Num"] = df["HFT_D_Num"] - df["HFT_S_Num"]
-    df["nHFT_NET_Num"] = df["nHFT_D_Num"] - df["nHFT_S_Num"]
+    df["HFT_NET_Num"] = df["HFT_D_Num"] + df["HFT_S_Num"]
+    df["nHFT_NET_Num"] = df["nHFT_D_Num"] + df["nHFT_S_Num"]
 
     return df
-
-
-def norm(df):
-    df_norm = df.copy()
-
-    imbalance = (df_norm["HFT_D"] + df_norm["nHFT_D"]) - (
-        df_norm["HFT_S"] + df_norm["nHFT_S"]
-    )
-
-    adj_d = -imbalance / 2.0
-    adj_s = +imbalance / 2.0
-
-    total_abs_d = abs(df_norm["HFT_D"]) + abs(df_norm["nHFT_D"])
-    frac_hft_d = (abs(df_norm["HFT_D"]) / total_abs_d).replace(np.nan, 0.5)
-    frac_nhft_d = 1.0 - frac_hft_d
-
-    total_abs_s = abs(df_norm["HFT_S"]) + abs(df_norm["nHFT_S"])
-    frac_hft_s = (abs(df_norm["HFT_S"]) / total_abs_s).replace(np.nan, 0.5)
-    frac_nhft_s = 1.0 - frac_hft_s
-
-    df_norm["HFT_D"] = df_norm["HFT_D"] + (adj_d * frac_hft_d)
-    df_norm["nHFT_D"] = df_norm["nHFT_D"] + (adj_d * frac_nhft_d)
-    df_norm["HFT_S"] = df_norm["HFT_S"] + (adj_s * frac_hft_s)
-    df_norm["nHFT_S"] = df_norm["nHFT_S"] + (adj_s * frac_nhft_s)
-
-    df_norm["HFT_NET"] = df_norm["HFT_D"] - df_norm["HFT_S"]
-    df_norm["nHFT_NET"] = df_norm["nHFT_D"] - df_norm["nHFT_S"]
-    return df_norm
-

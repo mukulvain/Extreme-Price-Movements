@@ -27,9 +27,7 @@ class Book:
             if order.order_number in self.stop_loss_orders:
                 del self.stop_loss_orders[order.order_number]
                 order.is_stop_loss = False
-                if order.is_market_order:
-                    del order_repository[order.order_number]
-                else:
+                if not order.is_market_order:
                     order_repository[order.order_number].is_stop_loss = False
                     self.add(order)
             else:

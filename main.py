@@ -18,9 +18,9 @@ from writer import write_header, write_line
 
 date = sys.argv[1]
 INTERVAL = int(sys.argv[2])
-orders_file = f"Orders/CASH_Orders_{date}.DAT.gz"
-trades_file = f"Trades/CASH_Trades_{date}.DAT.gz"
-output_file = f"LOB/LOB_{date}.csv"
+orders_file = f"Orders/CASH_Orders_{date}_NSE50_2019.DAT.gz"
+trades_file = f"Trades/CASH_Trades_{date}_NSE50_2019.DAT.gz"
+output_file = f"LOB/LOB_{date}_NSE50_2019.csv"
 
 
 write_header(output_file)
@@ -105,9 +105,12 @@ while True:
     volume = trade.trade_quantity
     buyer = trade.buy_order_number
     seller = trade.sell_order_number
-    buy_order = order_repository[buyer]
-    sell_order = order_repository[seller]
-    categorise(ticker, buy_order, sell_order, volume)
+    try:
+        buy_order = order_repository[buyer]
+        sell_order = order_repository[seller]
+        categorise(ticker, buy_order, sell_order, volume)
+    except KeyError:
+        pass
 
     ticker.buy_book.delete(buyer, False, volume)
     ticker.sell_book.delete(seller, False, volume)
