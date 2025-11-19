@@ -1,6 +1,6 @@
 import os
 
-from . import OUTPUT_DIR
+from .constants import OUTPUT_DIR
 from .epm import epm
 from .summarise import summarise
 from matplotlib import pyplot as plt

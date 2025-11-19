@@ -1,6 +1,6 @@
 import os
 
-from . import INTERVAL_SECONDS, OUTPUT_DIR
+from .constants import INTERVAL_SECONDS, OUTPUT_DIR
 from .epm import epm
 from .summarise import summarise
 

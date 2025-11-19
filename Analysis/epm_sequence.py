@@ -2,7 +2,7 @@ import os
 
 import matplotlib.pyplot as plt
 
-from . import OUTPUT_DIR
+from .constants import OUTPUT_DIR
 
 
 def analyze_epm_sequences(df):

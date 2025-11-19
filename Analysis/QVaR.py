@@ -3,7 +3,7 @@ import os
 import numpy as np
 from matplotlib import pyplot as plt
 
-from . import OUTPUT_DIR
+from .constants import OUTPUT_DIR
 
 
 def calculate_ret_tail(df):

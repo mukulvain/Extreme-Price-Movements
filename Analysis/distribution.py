@@ -3,7 +3,7 @@ import os
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from . import ANALYZE_START, OUTPUT_DIR
+from .constants import ANALYZE_START, OUTPUT_DIR
 
 SMOOTHING_WINDOW = 5
 

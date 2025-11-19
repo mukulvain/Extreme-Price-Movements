@@ -1,5 +1,5 @@
 import numpy as np
-from . import COLUMNS
+from .constants import COLUMNS
 
 
 def compute_aggr(df):

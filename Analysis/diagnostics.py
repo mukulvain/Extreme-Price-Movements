@@ -2,7 +2,7 @@ import os
 from datetime import datetime
 import pandas as pd
 
-from . import (
+from .constants import (
     OUTPUT_DIR,
     PCT_EXPECTED,
     START_TIME,

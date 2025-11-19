@@ -1,20 +1,6 @@
 import pandas as pd
 
-from Analysis.benchmark import analyze_benchmark
-from Analysis.co_epm import analyze_co_epms
-from Analysis.compute import compute_metrics
-from Analysis.diagnostics import run_diagnostics
-from Analysis.distribution import epm_distribution
-from Analysis.epm import epm
-from Analysis.epm_probability import analyze_epm_probability
-from Analysis.epm_sequence import analyze_epm_sequences
-from Analysis.magnitude import analyze_magnitude
-from Analysis.multivariate import analyze_multivariate
-from Analysis.profitability import analyze_profitability
-from Analysis.QVaR import analyze_qvar
-from Analysis.reversals import analyze_reversals
-from Analysis.summarise import summarise
-from Analysis.lead_lag import analyze_lead_lag
+from Analysis import *
 
 # ---------- CONFIG ----------
 INPUT_PATH = "LOB/LOB_08042020.csv"
@@ -36,14 +22,15 @@ print("--- Typical EPM ---")
 print("=" * 30)
 epm(df=df, prefix="EPM", epm_col="EPM", path="EPM", image=True)
 
-df = analyze_reversals(df)
-df = analyze_magnitude(df)
-df = analyze_co_epms(df)
-df = analyze_qvar(df)
-df = analyze_epm_sequences(df)
-df = analyze_multivariate(df)
-df = analyze_benchmark(df)
-df = analyze_lead_lag(df)
-df = analyze_profitability(df)
-df = analyze_epm_probability(df)
+# Sectional Analysis
+df = analyze_reversals(df)  # 3.2
+df = analyze_magnitude(df)  # 3.3
+df = analyze_co_epms(df)  # 3.4
+df = analyze_qvar(df)  # 3.5
+df = analyze_epm_sequences(df)  # 3.6
+df = analyze_multivariate(df)  # 3.7
+df = analyze_benchmark(df)  # 3.7
+df = analyze_lead_lag(df)  # 3.8
+df = analyze_profitability(df)  # 3.9
+df = analyze_epm_probability(df)  # 3.10
 df.to_csv("analysis_output.csv")

@@ -3,7 +3,7 @@ import os
 import matplotlib.pyplot as plt
 from scipy import stats
 
-from . import OUTPUT_DIR
+from .constants import OUTPUT_DIR
 
 
 def analyze_benchmark(df):

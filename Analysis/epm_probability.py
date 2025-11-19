@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-from . import PREDICTORS
+from .constants import PREDICTORS
 
 
 def standardize_by_symbol(series):

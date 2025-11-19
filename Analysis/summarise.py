@@ -3,7 +3,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from . import OUTPUT_DIR
+from .constants import OUTPUT_DIR
 
 
 def summarize_panel(subset):

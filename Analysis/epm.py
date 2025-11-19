@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from . import OUTPUT_DIR, NUM_METRICS, VOL_METRICS
+from .constants import OUTPUT_DIR, NUM_METRICS, VOL_METRICS
 
 LAGS = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
 
