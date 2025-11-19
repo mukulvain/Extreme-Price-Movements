@@ -1,7 +1,15 @@
+import os
+
 import matplotlib.pyplot as plt
+
+from . import OUTPUT_DIR
 
 
 def analyze_epm_sequences(df):
+    print("\n" + "=" * 60)
+    print("--- Analyzing EPM Sequences (Section 3.6) ---")
+    print("=" * 60)
+
     df["EPM_Seq"] = df.groupby(["symbol"])["EPM"].cumsum()
     epm_events = df[df["EPM"] == 1].copy()
     epm_events["Seq_Capped"] = epm_events["EPM_Seq"].clip(upper=10)
@@ -48,7 +56,9 @@ def analyze_epm_sequences(df):
         )
 
     # Save
-    output_path = "./Analytics/EPM_Sequences.png"
+    filename = os.path.basename(__file__).split(".")[0]
+    os.makedirs(os.path.join(OUTPUT_DIR, filename), exist_ok=True)
+    output_path = os.path.join(OUTPUT_DIR, filename, "EPM_Sequences.png")
     plt.savefig(output_path, dpi=200)
     plt.close(fig)
     print(f"Saved Sequence chart to: {output_path}")

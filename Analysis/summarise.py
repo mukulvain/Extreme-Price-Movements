@@ -3,7 +3,7 @@ import os
 import numpy as np
 import pandas as pd
 
-OUTPUT_DIR = "./Analytics"
+from . import OUTPUT_DIR
 
 
 def summarize_panel(subset):
@@ -61,8 +61,9 @@ def summarize_panel(subset):
     }
 
 
-def summarise(df, name):
+def summarise(df, name, directory):
     summary = summarize_panel(df)
     index_labels = ["Min", "Median", "Mean", "Max", "Std"]
     table = pd.DataFrame(summary, index=index_labels)
-    table.round(4).to_csv(os.path.join(OUTPUT_DIR, f"{name}.csv"))
+    os.makedirs(os.path.join(OUTPUT_DIR, directory), exist_ok=True)
+    table.round(4).to_csv(os.path.join(OUTPUT_DIR, directory, f"{name}.csv"))

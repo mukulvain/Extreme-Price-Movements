@@ -1,5 +1,9 @@
+import os
+
 import numpy as np
 from matplotlib import pyplot as plt
+
+from . import OUTPUT_DIR
 
 
 def calculate_ret_tail(df):
@@ -26,7 +30,7 @@ def calculate_ret_tail(df):
     return df
 
 
-def plot_qvar(qvar_summary):
+def plot_qvar(qvar_summary, path):
     fig, ax = plt.subplots(figsize=(10, 6))
     bars = ax.bar(
         qvar_summary.index, qvar_summary.values, color="skyblue", edgecolor="black"
@@ -54,14 +58,16 @@ def plot_qvar(qvar_summary):
 
     plt.grid(axis="y", linestyle="--", alpha=0.7)
 
-    output_path = "./Analytics/QVaR.png"
+    output_path = os.path.join(OUTPUT_DIR, path, "QVaR.png")
     plt.savefig(output_path, dpi=200)
     plt.close(fig)
     print(f"Saved QVaR chart to: {output_path}")
 
 
 def analyze_qvar(df):
-    print("Analyzing QVaR (Section 3.5)...")
+    print("\n" + "=" * 60)
+    print("--- Analyzing QVaR (Section 3.5) ---")
+    print("=" * 60)
 
     df = calculate_ret_tail(df)
 
@@ -87,6 +93,9 @@ def analyze_qvar(df):
 
     df["epms_capped"] = df["epms_at_time"].clip(upper=10)
     qvar_summary = df.groupby("epms_capped")["QVaR_t"].mean()
-    plot_qvar(qvar_summary)
+
+    filename = os.path.basename(__file__).split(".")[0]
+    os.makedirs(os.path.join(OUTPUT_DIR, filename), exist_ok=True)
+    plot_qvar(qvar_summary, path=filename)
 
     return df

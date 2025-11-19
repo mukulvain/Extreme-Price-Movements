@@ -1,9 +1,15 @@
-from scipy import stats
+import os
+
 import matplotlib.pyplot as plt
+from scipy import stats
+
+from . import OUTPUT_DIR
 
 
 def analyze_benchmark(df):
+    print("\n" + "=" * 60)
     print("--- Analyzing Benchmark (Section 3.7) ---")
+    print("=" * 60)
 
     metrics = ["HFT_NET", "HFT_D", "HFT_S", "ShareVolume", "Spread"]
     means_bench = []
@@ -54,8 +60,9 @@ def analyze_benchmark(df):
             )
 
     plt.tight_layout(rect=[0, 0.03, 1, 0.95])
-
-    output_path = "./Analytics/Benchmark_Comparison.png"
+    filename = os.path.basename(__file__).split(".")[0]
+    os.makedirs(os.path.join(OUTPUT_DIR, filename), exist_ok=True)
+    output_path = os.path.join(OUTPUT_DIR, filename, "Comparison.png")
     plt.savefig(output_path, dpi=200)
     plt.close(fig)
     print(f"\nSaved benchmark comparison chart to: {output_path}")
@@ -100,7 +107,7 @@ def analyze_benchmark(df):
 
     plt.grid(axis="y", linestyle="--", alpha=0.5)
 
-    output_path = "./Analytics/Benchmark.png"
+    output_path = os.path.join(OUTPUT_DIR, filename, "Benchmark.png")
     plt.savefig(output_path, dpi=200)
     plt.close(fig)
     print(f"Saved Benchmark chart to: {output_path}")

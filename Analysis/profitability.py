@@ -1,10 +1,12 @@
-import statsmodels.api as sm
-import pandas as pd
 import numpy as np
+import statsmodels.api as sm
 
 
 def analyze_profitability(df):
+    print("\n" + "=" * 60)
     print("--- Analyzing HFT Profitability (Section 3.9 - Single Day) ---")
+    print("=" * 60)
+
     df["HFT_CF"] = -df["HFT_NET"] * df["Midpoint"]
     daily_df = (
         df.groupby(["symbol"])

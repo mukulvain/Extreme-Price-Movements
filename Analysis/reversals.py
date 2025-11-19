@@ -1,10 +1,15 @@
-from epm import epm
+import os
 
-from diagnostics import INTERVAL_SECONDS
-from summarise import summarise
+from . import INTERVAL_SECONDS, OUTPUT_DIR
+from .epm import epm
+from .summarise import summarise
 
 
 def analyze_reversals(df):
+    print("\n" + "=" * 60)
+    print("--- Analyzing Reversals (Section 3.2) ---")
+    print("=" * 60)
+
     PERIOD = 30
     INTERVALS_PER_PERIOD = int((PERIOD * 60) / INTERVAL_SECONDS)
 
@@ -31,11 +36,18 @@ def analyze_reversals(df):
     df.loc[transitory_mask, "EPM_Transitory"] = 1
     df.loc[permanent_mask, "EPM_Permanent"] = 1
 
-    print("--- Analyzing Transitory EPMs ---")
-    summarise(df[df["EPM_Transitory"] == 1], "Summary Transitory")
-    epm(df, prefix="EPM_Transitory", epm_col="EPM_Transitory")
+    filename = os.path.basename(__file__).split(".")[0]
+    os.makedirs(os.path.join(OUTPUT_DIR, filename), exist_ok=True)
 
-    print("--- Analyzing Permanent EPMs ---")
-    summarise(df[df["EPM_Permanent"] == 1], "Summary Permanent")
-    epm(df, prefix="EPM_Permanent", epm_col="EPM_Permanent")
+    print("\n--- Analyzing Transitory EPMs ---")
+    summarise(
+        df=df[df["EPM_Transitory"] == 1], name="Summary Transitory", directory=filename
+    )
+    epm(df=df, prefix="EPM_Transitory", epm_col="EPM_Transitory", path=filename)
+
+    print("\n--- Analyzing Permanent EPMs ---")
+    summarise(
+        df=df[df["EPM_Permanent"] == 1], name="Summary Permanent", directory=filename
+    )
+    epm(df=df, prefix="EPM_Permanent", epm_col="EPM_Permanent", path=filename)
     return df

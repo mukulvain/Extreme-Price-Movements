@@ -1,9 +1,12 @@
-from epm import epm
-from summarise import summarise
+import os
+
+from . import OUTPUT_DIR
+from .epm import epm
+from .summarise import summarise
 from matplotlib import pyplot as plt
 
 
-def plot_co_epms(df):
+def plot_co_epms(df, path):
     epms_only = df[df["EPM"] == 1].copy()
     epms_only["num_epms_capped"] = epms_only["epms_at_time"].clip(upper=10)
     grouped = epms_only.groupby("num_epms_capped")[["HFT_D", "HFT_S"]].mean()
@@ -40,7 +43,7 @@ def plot_co_epms(df):
         labels[-1] = "10+"
     ax.set_xticklabels(labels)
 
-    output_path = "./Analytics/CoEPM_Sensitivity.png"
+    output_path = os.path.join(OUTPUT_DIR, path, "CoEPM_Sensitivity.png")
     plt.tight_layout()
     plt.savefig(output_path, dpi=200)
     plt.close(fig)
@@ -48,6 +51,11 @@ def plot_co_epms(df):
 
 
 def analyze_co_epms(df):
+    print("\n" + "=" * 60)
+    print("--- Analyzing Co-EPMs (Section 3.4) ---")
+    print("=" * 60)
+
+
     epms_df = df[df["EPM"] == 1]
     epms_per_timestamp = (
         epms_df.groupby("timestamp")["symbol"].nunique().rename("epms_at_time")
@@ -88,38 +96,41 @@ def analyze_co_epms(df):
     print(f"  - Standalone EPMs: {total_standalone} ({pct_standalone:.1f}%)")
     print(f"  - Co-EPMs:         {total_co_epm} ({pct_co_epm:.1f}%)")
 
+    filename = os.path.basename(__file__).split(".")[0]
+    os.makedirs(os.path.join(OUTPUT_DIR, filename), exist_ok=True)
+
     co_epm_times = df.loc[mask_co_epm, "timestamp"]
     avg_stocks = epms_per_timestamp.loc[co_epm_times.unique()].mean()
     print(f"  - Avg. stocks in a Co-EPM: {avg_stocks:.2f}")
 
-    print("--- Analyzing Standalone EPMs ---")
-    summarise(df[df["EPM_Standalone"] == 1], "Summary Standalone")
-    epm(df, prefix="EPM_Standalone", epm_col="EPM_Standalone")
+    print("\n--- Analyzing Standalone EPMs ---")
+    summarise(df=df[df["EPM_Standalone"] == 1], name="Summary Standalone", directory=filename)
+    epm(df=df, prefix="EPM_Standalone", epm_col="EPM_Standalone", path=filename)
 
-    print("--- Analyzing Co-EPMs ---")
-    summarise(df[df["EPM_CoEPM_All"] == 1], "Summary CoEPM All")
-    epm(df, prefix="EPM_CoEPM_All", epm_col="EPM_CoEPM_All")
+    print("\n--- Analyzing Co-EPMs ---")
+    summarise(df=df[df["EPM_CoEPM_All"] == 1], name="Summary CoEPM All", directory=filename)
+    epm(df=df, prefix="EPM_CoEPM_All", epm_col="EPM_CoEPM_All", path=filename)
 
     if mask_2.sum() > 0:
-        print("--- Analyzing Co-EPMs (2 stocks) ---")
-        summarise(df[df["EPM_CoEPM_2"] == 1], "Summary CoEPM 2")
-        epm(df, prefix="EPM_CoEPM_2", epm_col="EPM_CoEPM_2")
+        print("\n--- Analyzing Co-EPMs (2 stocks) ---")
+        summarise(df=df[df["EPM_CoEPM_2"] == 1], name="Summary CoEPM 2", directory=filename)
+        epm(df=df, prefix="EPM_CoEPM_2", epm_col="EPM_CoEPM_2", path=filename)
 
     if mask_3.sum() > 0:
-        print("--- Analyzing Co-EPMs (3 stocks) ---")
-        summarise(df[df["EPM_CoEPM_3"] == 1], "Summary CoEPM 3")
-        epm(df, prefix="EPM_CoEPM_3", epm_col="EPM_CoEPM_3")
+        print("\n--- Analyzing Co-EPMs (3 stocks) ---")
+        summarise(df=df[df["EPM_CoEPM_3"] == 1], name="Summary CoEPM 3", directory=filename)
+        epm(df=df, prefix="EPM_CoEPM_3", epm_col="EPM_CoEPM_3", path=filename)
 
     if mask_4.sum() > 0:
-        print("--- Analyzing Co-EPMs (4 stocks) ---")
-        summarise(df[df["EPM_CoEPM_4"] == 1], "Summary CoEPM 4")
-        epm(df, prefix="EPM_CoEPM_4", epm_col="EPM_CoEPM_4")
+        print("\n--- Analyzing Co-EPMs (4 stocks) ---")
+        summarise(df=df[df["EPM_CoEPM_4"] == 1], name="Summary CoEPM 4", directory=filename)
+        epm(df=df, prefix="EPM_CoEPM_4", epm_col="EPM_CoEPM_4", path=filename)
 
     if mask_5plus.sum() > 0:
-        print("--- Analyzing Co-EPMs (5+ stocks) ---")
-        summarise(df[df["EPM_CoEPM_5plus"] == 1], "Summary CoEPM 5plus")
-        epm(df, prefix="EPM_CoEPM_5plus", epm_col="EPM_CoEPM_5plus")
+        print("\n--- Analyzing Co-EPMs (5+ stocks) ---")
+        summarise(df=df[df["EPM_CoEPM_5plus"] == 1], name="Summary CoEPM 5plus", directory=filename)
+        epm(df=df, prefix="EPM_CoEPM_5plus", epm_col="EPM_CoEPM_5plus", path=filename)
 
-    plot_co_epms(df)
+    plot_co_epms(df=df, path=filename)
 
     return df

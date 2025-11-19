@@ -1,10 +1,16 @@
+import os
+
 import matplotlib.pyplot as plt
 import numpy as np
 import statsmodels.api as sm
 
+from . import OUTPUT_DIR
+
 
 def analyze_lead_lag(df):
+    print("\n" + "=" * 60)
     print("--- Analyzing Lead-Lag Relation (Section 3.8) ---")
+    print("=" * 60)
 
     df_sorted = df.sort_values(["symbol", "timestamp"])
 
@@ -100,8 +106,9 @@ def analyze_lead_lag(df):
         fontsize=9,
         bbox=dict(facecolor="white", alpha=0.8),
     )
-
-    output_path = "./Analytics/Lead_Lag_Analysis.png"
+    filename = os.path.basename(__file__).split(".")[0]
+    os.makedirs(os.path.join(OUTPUT_DIR, filename), exist_ok=True)
+    output_path = os.path.join(OUTPUT_DIR, filename, "Lead_Lag.png")
     plt.savefig(output_path, dpi=200)
     plt.close(fig)
     print(f"Saved Lead-Lag plot to: {output_path}")

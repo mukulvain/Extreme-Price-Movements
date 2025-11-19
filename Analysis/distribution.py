@@ -1,15 +1,17 @@
-import pandas as pd
+import os
+
 import matplotlib.pyplot as plt
+import pandas as pd
 
-from diagnostics import ANALYZE_START
+from . import ANALYZE_START, OUTPUT_DIR
 
-OUTPUT_DIR = "./Analytics/"
-PATH = "distribution.png"
-OUTPUT_PATH = OUTPUT_DIR + PATH
 SMOOTHING_WINDOW = 5
 
 
 def epm_distribution(df):
+    print("\n" + "=" * 60)
+    print("--- Creating EPM Distribution Chart ---")
+    print("=" * 60)
 
     base_time = pd.to_datetime(df["date"].astype(str) + " " + ANALYZE_START)
     df["minutes_from_open"] = (
@@ -62,8 +64,11 @@ def epm_distribution(df):
     ax1.set_title("Intraday distribution of EPMs (minute-by-minute)")
 
     plt.tight_layout()
-    plt.savefig(OUTPUT_PATH, dpi=200)
+    filename = os.path.basename(__file__).split(".")[0]
+    os.makedirs(os.path.join(OUTPUT_DIR, filename), exist_ok=True)
+    plt.savefig(os.path.join(OUTPUT_DIR, filename, "distribution.png"), dpi=200)
     plt.close(fig)
 
-    print(f"Saved EPM distribution figure to: {OUTPUT_PATH}")
-    return minute_df
+    print(
+        f"Saved EPM distribution figure to: {os.path.join(OUTPUT_DIR, filename, 'distribution.png')}"
+    )

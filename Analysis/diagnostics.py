@@ -2,21 +2,21 @@ import os
 from datetime import datetime
 import pandas as pd
 
-# ---------- CONFIG ----------
-OUTPUT_DIR = "./Analytics"
-PCT_EXPECTED = 99
+from . import (
+    OUTPUT_DIR,
+    PCT_EXPECTED,
+    START_TIME,
+    ANALYZE_START,
+    ANALYZE_END,
+    INTERVAL_SECONDS,
+)
+from .compute import compute_aggr
+from .summarise import summarise
 
-
-START_TIME = "09:15:00"
-ANALYZE_START = "09:30:00"
-ANALYZE_END = "15:30:00"
-INTERVAL_SECONDS = 10
 DURATION = datetime.strptime(ANALYZE_END, "%H:%M:%S") - datetime.strptime(
     ANALYZE_START, "%H:%M:%S"
 )
 EXPECTED_INTERVALS = int(DURATION.seconds / INTERVAL_SECONDS) + 1
-
-os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
 def parse_date(df):
@@ -43,15 +43,11 @@ def period_to_timestamp(df, start_time=START_TIME, period_col="period"):
 
 
 def run_diagnostics(df):
-    print("Raw rows:", len(df))
-
+    print("\n" + "=" * 30)
+    print("--- Running Diagnostics ---")
+    print("=" * 30)
     df = parse_date(df)
     df = period_to_timestamp(df, START_TIME)
-
-    # Price consistency check
-    df["bid_lt_ask"] = df["BestBid"] < df["BestAsk"]
-    pct_good = 100.0 * df["bid_lt_ask"].sum() / len(df)
-    print(f"Percent of rows with BestBid < BestAsk: {pct_good:.2f}%")
 
     # Compute returns
     df["Returns"] = df.groupby("symbol")["Midpoint"].pct_change()
@@ -79,8 +75,13 @@ def run_diagnostics(df):
     print(f"Per-symbol {PCT_EXPECTED}th percentile of absolute returns (sample):")
     print(threshold.head().to_string(index=False))
 
-    # save diagnostics summary
-    pd.Series(thresholds).to_json(os.path.join(OUTPUT_DIR, "thresholds.json"))
+    filename = os.path.basename(__file__).split(".")[0]
+    os.makedirs(os.path.join(OUTPUT_DIR, filename), exist_ok=True)
+    pd.Series(thresholds).to_json(os.path.join(OUTPUT_DIR, filename, "thresholds.json"))
 
-    print("Diagnostics saved to", OUTPUT_DIR)
-    return df, thresholds
+    df = compute_aggr(df)
+    summarise(df=df[df["EPM"] == 1], name="Summary Panel A", directory=filename)
+    summarise(df, name="Summary Panel B", directory=filename)
+
+    print("\nDiagnostics saved to", os.path.join(OUTPUT_DIR, filename))
+    return df

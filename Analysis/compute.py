@@ -1,19 +1,5 @@
 import numpy as np
-
-COLUMNS = [
-    "HFT_D",
-    "HFT_S",
-    "HFT_NET",
-    "nHFT_D",
-    "nHFT_S",
-    "nHFT_NET",
-    "HFT_D_Num",
-    "HFT_S_Num",
-    "HFT_NET_Num",
-    "nHFT_D_Num",
-    "nHFT_S_Num",
-    "nHFT_NET_Num",
-]
+from . import COLUMNS
 
 
 def compute_aggr(df):
@@ -54,9 +40,11 @@ def compute_aggr(df):
 
 
 def compute_metrics(df):
+    print("\n" + "=" * 30)
+    print("--- Computing Variables ---")
+    print("=" * 30)
     df["EPM_dir"] = np.sign(df["Returns"])
 
-    # Initialize columns
     for col in COLUMNS:
         df[col] = 0
 

@@ -2,15 +2,18 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
+from . import PREDICTORS
+
 
 def standardize_by_symbol(series):
     return (series - series.mean()) / series.std()
 
 
 def analyze_epm_probability(df):
+    print("\n" + "=" * 60)
     print("--- Analyzing EPM Probability (Section 3.10) ---")
+    print("=" * 60)
 
-    PREDICTORS = ["HFT_NET", "Returns", "ShareVolume", "RelativeSpread"]
     LAG_PERIOD = 1
 
     df_reg = df[["symbol", "EPM"] + PREDICTORS].copy()

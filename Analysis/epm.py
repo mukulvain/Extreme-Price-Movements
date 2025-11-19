@@ -5,11 +5,12 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-OUTPUT_DIR = "./Analytics"
+from . import OUTPUT_DIR, NUM_METRICS, VOL_METRICS
+
 LAGS = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
 
 
-def create_table(df, metrics, prefix="EPM", epm_col="EPM"):
+def create_table(df, metrics, path, prefix="EPM", epm_col="EPM"):
     event_indices = df.index[df[epm_col] == 1].tolist()
 
     minlag, maxlag = min(LAGS), max(LAGS)
@@ -17,15 +18,9 @@ def create_table(df, metrics, prefix="EPM", epm_col="EPM"):
         i for i in event_indices if (i + minlag >= 0) and (i + maxlag < len(df))
     ]
     cols = [f"t{lag*10:+d}s" for lag in LAGS]
-    mean_table = pd.DataFrame(
-        index=metrics, columns=cols, dtype=float
-    )
-    pval_table = pd.DataFrame(
-        index=metrics, columns=cols, dtype=float
-    )
-    n_table = pd.DataFrame(
-        index=metrics, columns=cols, dtype=int
-    )
+    mean_table = pd.DataFrame(index=metrics, columns=cols, dtype=float)
+    pval_table = pd.DataFrame(index=metrics, columns=cols, dtype=float)
+    n_table = pd.DataFrame(index=metrics, columns=cols, dtype=int)
 
     for m in metrics:
         for lag in LAGS:
@@ -78,9 +73,9 @@ def create_table(df, metrics, prefix="EPM", epm_col="EPM"):
         index.append(m + " (p)")
 
     results_df = pd.DataFrame(rows, index=index, columns=mean_table.columns)
-    results_df.to_csv(os.path.join(OUTPUT_DIR, f"{prefix}.csv"))
+    results_df.to_csv(os.path.join(path, f"{prefix}.csv"))
 
-    print(f"Saved {prefix} outputs to", OUTPUT_DIR)
+    print(f"Saved {prefix} outputs to", path)
     return results_df
 
 
@@ -102,7 +97,7 @@ def plot_epm(df, path):
     x = np.arange(len(xlabels))
 
     fig, ax = plt.subplots(figsize=(10, 6))
-    for m in ["HFT_D", "HFT_S", "HFT_NET", "nHFT_D", "nHFT_S", "nHFT_NET"]:
+    for m in VOL_METRICS:
         ax.plot(x, data.loc[m, xlabels], marker="o", label=m)
 
     ax.axhline(0, color="black", lw=0.8)
@@ -118,19 +113,21 @@ def plot_epm(df, path):
     print(f"Saved figure: {path}")
 
 
-def epm(df, prefix="EPM", epm_col="EPM", IMAGE_PATH=None):
-    vol_metrics = ["HFT_NET", "HFT_D", "HFT_S", "nHFT_NET", "nHFT_D", "nHFT_S"]
-    res = create_table(df, metrics=vol_metrics, prefix=prefix, epm_col=epm_col)
+def epm(df, prefix="EPM", epm_col="EPM", path=None, image=False):
+    directory = os.path.join(OUTPUT_DIR, path)
+    os.makedirs(os.path.dirname(directory), exist_ok=True)
 
-    if IMAGE_PATH:
-        plot_epm(res, IMAGE_PATH)
+    res = create_table(
+        df, metrics=VOL_METRICS, path=directory, prefix=prefix, epm_col=epm_col
+    )
+    create_table(
+        df,
+        metrics=NUM_METRICS,
+        path=directory,
+        prefix=f"{prefix} Counts",
+        epm_col=epm_col,
+    )
 
-    num_metrics = [
-        "HFT_NET_Num",
-        "HFT_D_Num",
-        "HFT_S_Num",
-        "nHFT_NET_Num",
-        "nHFT_D_Num",
-        "nHFT_S_Num",
-    ]
-    create_table(df, metrics=num_metrics, prefix=f"{prefix} Counts", epm_col=epm_col)
+    if image:
+        image_path = os.path.join(directory, "EPM.png")
+        plot_epm(res, image_path)
