@@ -9,7 +9,7 @@ def analyze_profitability(df):
 
     df["HFT_CF"] = -df["HFT_NET"] * df["Midpoint"]
     daily_df = (
-        df.groupby(["symbol"])
+        df.groupby("symbol", observed=True)
         .agg(
             Daily_CF=("HFT_CF", "sum"),
             invHFT_N=("HFT_NET", "sum"),

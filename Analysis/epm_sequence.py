@@ -10,7 +10,7 @@ def analyze_epm_sequences(df):
     print("--- Analyzing EPM Sequences (Section 3.6) ---")
     print("=" * 60)
 
-    df["EPM_Seq"] = df.groupby(["symbol"])["EPM"].cumsum()
+    df["EPM_Seq"] = df.groupby("symbol", observed=True)["EPM"].cumsum()
     epm_events = df[df["EPM"] == 1].copy()
     epm_events["Seq_Capped"] = epm_events["EPM_Seq"].clip(upper=10)
     seq_stats = epm_events.groupby("Seq_Capped")["HFT_NET"].mean()

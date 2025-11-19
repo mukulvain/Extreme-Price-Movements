@@ -13,16 +13,11 @@ from .constants import (
 from .compute import compute_aggr
 from .summarise import summarise
 
-DURATION = datetime.strptime(ANALYZE_END, "%H:%M:%S") - datetime.strptime(
-    ANALYZE_START, "%H:%M:%S"
-)
-EXPECTED_INTERVALS = int(DURATION.seconds / INTERVAL_SECONDS) + 1
-
 
 def parse_date(df):
     df["date"] = pd.to_datetime(
         df["date"].astype(str), format="%d%m%Y", errors="coerce"
-    ).dt.date
+    ).dt.date.astype('category')
     return df
 
 
@@ -46,11 +41,14 @@ def run_diagnostics(df):
     print("\n" + "=" * 30)
     print("--- Running Diagnostics ---")
     print("=" * 30)
+
     df = parse_date(df)
     df = period_to_timestamp(df, START_TIME)
+    df['symbol'] = df['symbol'].astype('category')
+    df = df.sort_values(["symbol", "timestamp"]).reset_index(drop=True)
 
     # Compute returns
-    df["Returns"] = df.groupby("symbol")["Midpoint"].pct_change()
+    df["Returns"] = df.groupby("symbol", observed=True)["Midpoint"].pct_change()
     df["AbsReturns"] = df["Returns"].abs()
 
     # Timestamp Filter
@@ -62,7 +60,7 @@ def run_diagnostics(df):
 
     # Return at 99th percentile per symbol
     threshold = (
-        df.groupby("symbol")["AbsReturns"]
+        df.groupby("symbol", observed=True)["AbsReturns"]
         .quantile(PCT_EXPECTED / 100.0)
         .rename("threshold")
         .reset_index()

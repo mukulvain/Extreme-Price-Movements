@@ -17,14 +17,14 @@ def analyze_epm_probability(df):
     LAG_PERIOD = 1
 
     df_reg = df[["symbol", "EPM"] + PREDICTORS].copy()
-    df_reg[PREDICTORS] = df_reg.groupby("symbol")[PREDICTORS].transform(
+    df_reg[PREDICTORS] = df_reg.groupby("symbol", observed=True)[PREDICTORS].transform(
         standardize_by_symbol
     )
 
     LAG_COLS = []
     for p in PREDICTORS:
         new_col = f"{p}_L{LAG_PERIOD}"
-        df_reg[new_col] = df_reg.groupby("symbol")[p].shift(LAG_PERIOD)
+        df_reg[new_col] = df_reg.groupby("symbol", observed=True)[p].shift(LAG_PERIOD)
         LAG_COLS.append(new_col)
 
     # Dependent Variable (Y): EPM (must be 0 or 1)

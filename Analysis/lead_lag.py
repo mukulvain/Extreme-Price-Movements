@@ -14,8 +14,8 @@ def analyze_lead_lag(df):
 
     df_sorted = df.sort_values(["symbol", "timestamp"])
 
-    df_sorted["Ret_Lag1"] = df_sorted.groupby("symbol")["Returns"].shift(1)
-    df_sorted["HFT_NET_Lag1"] = df_sorted.groupby("symbol")["HFT_NET"].shift(1)
+    df_sorted["Ret_Lag1"] = df_sorted.groupby("symbol", observed=True)["Returns"].shift(1)
+    df_sorted["HFT_NET_Lag1"] = df_sorted.groupby("symbol", observed=True)["HFT_NET"].shift(1)
 
     data_reg = df_sorted[["Returns", "HFT_NET", "Ret_Lag1", "HFT_NET_Lag1"]].copy()
     data_reg.dropna(inplace=True)

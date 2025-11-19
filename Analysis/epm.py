@@ -5,40 +5,47 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from .constants import OUTPUT_DIR, NUM_METRICS, VOL_METRICS
-
-LAGS = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+from .constants import OUTPUT_DIR, NUM_METRICS, VOL_METRICS, INTERVAL_SECONDS
 
 
 def create_table(df, metrics, path, prefix="EPM", epm_col="EPM"):
-    event_indices = df.index[df[epm_col] == 1].tolist()
 
-    minlag, maxlag = min(LAGS), max(LAGS)
-    valid_events = [
-        i for i in event_indices if (i + minlag >= 0) and (i + maxlag < len(df))
-    ]
-    cols = [f"t{lag*10:+d}s" for lag in LAGS]
-    mean_table = pd.DataFrame(index=metrics, columns=cols, dtype=float)
-    pval_table = pd.DataFrame(index=metrics, columns=cols, dtype=float)
-    n_table = pd.DataFrame(index=metrics, columns=cols, dtype=int)
+    LAGS = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]
+    cols_needed = list(set(metrics + ["symbol", "timestamp", epm_col]))
+    work_df = df[cols_needed].copy()
 
     for m in metrics:
+        grouped = work_df.groupby("symbol", observed=True)[m]
         for lag in LAGS:
-            vals = []
-            for idx in valid_events:
-                val = df.iloc[idx + lag][m]
-                if pd.isna(val):
-                    continue
-                vals.append(val)
-            arr = np.array(vals, dtype=float)
-            n = len(arr)
-            mean = np.nan if n == 0 else np.nanmean(arr)
+            col_name = f"{m}_lag_{lag}"
+            work_df[col_name] = grouped.shift(-lag)
+    event_mask = work_df[epm_col] == 1
+    event_rows = work_df[event_mask]
+
+    col_labels = [f"t{lag*INTERVAL_SECONDS:+d}s" for lag in LAGS]
+
+    mean_table = pd.DataFrame(index=metrics, columns=col_labels, dtype=float)
+    pval_table = pd.DataFrame(index=metrics, columns=col_labels, dtype=float)
+    n_table = pd.DataFrame(index=metrics, columns=col_labels, dtype=int)
+
+    # 4. Populate Tables
+    for m in metrics:
+        for i, lag in enumerate(LAGS):
+            col_label = col_labels[i]
+            shifted_col_name = f"{m}_lag_{lag}"
+            vals = event_rows[shifted_col_name].values
+            vals = vals[~np.isnan(vals)]
+
+            n = len(vals)
+            mean = np.nan if n == 0 else np.mean(vals)
             pval = np.nan
-            if n > 1 and not np.allclose(arr, 0, atol=1e-12):
-                tstat, pval = stats.ttest_1samp(arr, 0.0, nan_policy="omit")
-            mean_table.loc[m, f"t{lag*10:+d}s"] = mean
-            pval_table.loc[m, f"t{lag*10:+d}s"] = pval
-            n_table.loc[m, f"t{lag*10:+d}s"] = n
+
+            if n > 1 and not np.allclose(vals, 0, atol=1e-12):
+                tstat, pval = stats.ttest_1samp(vals, 0.0, nan_policy="omit")
+
+            mean_table.loc[m, col_label] = mean
+            pval_table.loc[m, col_label] = pval
+            n_table.loc[m, col_label] = n
 
     def stars(p):
         if pd.isna(p):

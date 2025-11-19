@@ -19,7 +19,7 @@ def calculate_ret_tail(df):
     df["is_tail"] = df["timestamp"].isin(tail_timestamps)
     tail_returns_df = df[df["is_tail"]].copy()
     ret_tail_id = (
-        tail_returns_df.groupby("symbol")["Returns"].mean().rename("Ret_tail_id")
+        tail_returns_df.groupby("symbol", observed=True)["Returns"].mean().rename("Ret_tail_id")
     )
 
     df = df.merge(ret_tail_id, on="symbol", how="left")

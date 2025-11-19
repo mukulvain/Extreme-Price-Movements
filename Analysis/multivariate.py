@@ -16,14 +16,14 @@ def analyze_multivariate(df):
 
     LAG_PERIODS = range(1, 6)
     df_reg = df[["symbol", "EPM"] + PREDICTORS].copy()
-    df_reg[PREDICTORS] = df_reg.groupby("symbol")[PREDICTORS].transform(
+    df_reg[PREDICTORS] = df_reg.groupby("symbol", observed=True)[PREDICTORS].transform(
         standardize_by_symbol
     )
 
     for p in PREDICTORS:
         for lag in LAG_PERIODS:
             new_col = f"{p}_L{lag}"
-            df_reg[new_col] = df_reg.groupby("symbol")[p].shift(lag)
+            df_reg[new_col] = df_reg.groupby("symbol", observed=True)[p].shift(lag)
 
     # Dependent Variable: HFT_NET
     Y = df_reg["HFT_NET"].astype(np.float64)
