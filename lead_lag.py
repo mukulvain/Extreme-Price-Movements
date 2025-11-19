@@ -71,14 +71,14 @@ def analyze_lead_lag(df):
     for lag in lags:
         if lag < 0:
             # Returns happen first
-            c = df["Returns"].shift(abs(lag)).corr(df["HFT_NET"])
+            c = df_sorted["Returns"].shift(abs(lag)).corr(df_sorted["HFT_NET"])
             label = f"Ret(t{lag}) -> HFT(t)"
         elif lag > 0:
             # HFT happens first
-            c = df["HFT_NET"].shift(abs(lag)).corr(df["Returns"])
+            c = df_sorted["HFT_NET"].shift(abs(lag)).corr(df_sorted["Returns"])
             label = f"HFT(t) -> Ret(t+{lag})"
         else:
-            c = df["Returns"].corr(df["HFT_NET"])
+            c = df_sorted["Returns"].corr(df_sorted["HFT_NET"])
             label = "Contemporaneous"
 
         corrs.append(c)

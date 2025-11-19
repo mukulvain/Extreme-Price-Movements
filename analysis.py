@@ -6,11 +6,15 @@ from compute import compute_aggr, compute_metrics
 from diagnostics import run_diagnostics
 from distribution import epm_distribution
 from epm import epm
+from epm_probability import analyze_epm_probability
 from epm_sequence import analyze_epm_sequences
 from magnitude import analyze_magnitude
+from multivariate import analyze_multivariate
+from profitability import analyze_profitability
 from qvar import analyze_qvar
 from reversals import analyze_reversals
 from summarise import summarise
+from lead_lag import analyze_lead_lag
 
 # ---------- CONFIG ----------
 INPUT_PATH = "LOB/LOB_08042020.csv"
@@ -40,5 +44,9 @@ df = analyze_magnitude(df)
 df = analyze_co_epms(df)
 df = analyze_qvar(df)
 df = analyze_epm_sequences(df)
+df = analyze_multivariate(df)
 df = analyze_benchmark(df)
+df = analyze_lead_lag(df)
+df = analyze_profitability(df)
+df = analyze_epm_probability(df)
 df.to_csv("analysis_output.csv")
