@@ -1,7 +1,8 @@
 import os
 
 import matplotlib.pyplot as plt
-
+import numpy as np
+import pandas as pd
 from .constants import OUTPUT_DIR
 
 
@@ -10,12 +11,39 @@ def analyze_epm_sequences(df):
     print("--- Analyzing EPM Sequences (Section 3.6) ---")
     print("=" * 60)
 
-    df["EPM_Seq"] = df.groupby("symbol", observed=True)["EPM"].cumsum()
-    epm_events = df[df["EPM"] == 1].copy()
-    epm_events["Seq_Capped"] = epm_events["EPM_Seq"].clip(upper=10)
-    seq_stats = epm_events.groupby("Seq_Capped")["HFT_NET"].mean()
+    epm_rows = df[df["EPM"] == 1].copy()
 
-    fig, ax = plt.subplots(figsize=(10, 6))
+    def assign_sequence_positions(group):
+        dirs = group["EPM_dir"].values
+        run_start = np.empty(len(dirs), dtype=int)
+        run_start[0] = 1
+        for i in range(1, len(dirs)):
+            if dirs[i] != dirs[i - 1]:
+                run_start[i] = 1
+            else:
+                run_start[i] = 0
+        run_id = np.cumsum(run_start)
+        seq_pos = np.zeros(len(run_id), dtype=int)
+        counts = {}
+        for idx, rid in enumerate(run_id):
+            counts.setdefault(rid, 0)
+            counts[rid] += 1
+            seq_pos[idx] = counts[rid]
+        group["EPM_RunID"] = run_id
+        group["Seq_Pos"] = seq_pos
+        return group
+
+    epm_rows = epm_rows.groupby("symbol", observed=True).apply(
+        assign_sequence_positions, include_groups=False
+    )
+    epm_rows["Seq_Capped"] = epm_rows["Seq_Pos"].clip(upper=16)
+    seq_stats = (
+        epm_rows.groupby("Seq_Capped", observed=True)["HFT_NET"]
+        .mean()
+        .reindex(range(1, 17), fill_value=np.nan)
+    )
+
+    fig, ax = plt.subplots(figsize=(12, 6))
     colors = ["green" if v < 0 else "red" for v in seq_stats.values]
     bars = ax.bar(
         seq_stats.index, seq_stats.values, color=colors, alpha=0.7, edgecolor="black"
@@ -30,13 +58,12 @@ def analyze_epm_sequences(df):
         "HFT Liquidity Provision vs. EPM Sequence (Table 6 Panel B)", fontsize=14
     )
 
-    ticks = sorted(seq_stats.index.unique())
-    labels = [str(int(t)) if t < 10 else "10+" for t in ticks]
+    ticks = list(seq_stats.index)
+    labels = [str(t) if t < 16 else "16+" for t in ticks]
     ax.set_xticks(ticks)
     ax.set_xticklabels(labels)
 
     ax.axhline(0, color="black", linewidth=1.2)
-
     plt.grid(axis="y", linestyle="--", alpha=0.7)
 
     for bar in bars:
@@ -44,7 +71,6 @@ def analyze_epm_sequences(df):
         xy_pos = (bar.get_x() + bar.get_width() / 2, height)
         text_val = f"{height:.1f}"
         offset = 5 if height >= 0 else -15
-
         ax.annotate(
             text_val,
             xy=xy_pos,
@@ -59,7 +85,7 @@ def analyze_epm_sequences(df):
     filename = os.path.basename(__file__).split(".")[0]
     os.makedirs(os.path.join(OUTPUT_DIR, filename), exist_ok=True)
     output_path = os.path.join(OUTPUT_DIR, filename, "EPM_Sequences.png")
-    plt.savefig(output_path, dpi=200)
+    plt.savefig(output_path, dpi=200, bbox_inches="tight")
     plt.close(fig)
     print(f"Saved Sequence chart to: {output_path}")
 

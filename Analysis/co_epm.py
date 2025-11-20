@@ -9,7 +9,7 @@ from matplotlib import pyplot as plt
 def plot_co_epms(df, path):
     epms_only = df[df["EPM"] == 1].copy()
     epms_only["num_epms_capped"] = epms_only["epms_at_time"].clip(upper=10)
-    grouped = epms_only.groupby("num_epms_capped")[["HFT_D", "HFT_S"]].mean()
+    grouped = epms_only.groupby("num_epms_capped")[["HFT_D", "HFT_S", "HFT_NET"]].mean()
 
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(
@@ -28,6 +28,24 @@ def plot_co_epms(df, path):
         label="HFT Supply (HFT_S)",
         linewidth=2,
         linestyle="--",
+    )
+    ax.plot(
+        grouped.index,
+        grouped["HFT_S"],
+        marker="s",
+        color="red",
+        label="HFT Supply (HFT_S)",
+        linewidth=2,
+        linestyle="--",
+    )
+    ax.plot(
+        grouped.index,
+        grouped["HFT_NET"],
+        marker="^",
+        color="green",
+        label="HFT Net (HFT_NET)",
+        linewidth=2,
+        linestyle=":",
     )
 
     ax.set_xlabel("Number of stocks with simultaneous EPMs")
